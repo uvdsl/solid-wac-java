@@ -1,4 +1,7 @@
-package edu.kit.aifb.solid.wac.query;
+package edu.kit.aifb.solid.wac.query.core;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.jena.query.Dataset;
 import org.apache.jena.query.QueryExecution;
@@ -24,7 +27,7 @@ import org.apache.jena.query.ResultSet;
  * }
  * </pre>
  */
-class QueryForPublic extends WacQuery {
+class QueryForPublic extends AgentQuery {
 
     /**
      *
@@ -33,21 +36,24 @@ class QueryForPublic extends WacQuery {
      * @param isLookingForInheritedRule
      * @param forMode
      */
-    public QueryForPublic(Dataset inAuthoritativeACL, String onResource, boolean isLookingForInheritedRule, String forMode) {
+    public QueryForPublic(Dataset inAuthoritativeACL, String onResource, boolean isLookingForInheritedRule,
+            String forMode) {
         super(inAuthoritativeACL, onResource, isLookingForInheritedRule, forMode);
-        String agentTriple = " " + this.VARIABLE_FOR_AUTHORIZATION + " acl:agentClass <http://xmlns.com/foaf/0.1/Agent> .";
+        String agentTriple = " " + this.VARIABLE_FOR_AUTHORIZATION
+                + " acl:agentClass <http://xmlns.com/foaf/0.1/Agent> .";
         this.appendToQueryBGPs(agentTriple);
     }
 
     @Override
-    public String exec() {
+    public List<String> exec() {
         String queryString = this.getQueryWithCurrentBGPs();
         QueryExecution qexec = QueryExecutionFactory.create(queryString, this.authoritativeACL);
-        ResultSet results = qexec.execSelect();
-        if (results.hasNext()) {
-            return results.next().getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI();
+        ResultSet bindings = qexec.execSelect();
+        ArrayList<String> result = new ArrayList<>(); // matching ACL URIs
+        while (bindings.hasNext()) {
+            result.add(bindings.next().getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI());
         }
-        return null;
+        return result;
     }
 
 }

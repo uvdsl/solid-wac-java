@@ -1,5 +1,7 @@
-package edu.kit.aifb.solid.wac.query;
+package edu.kit.aifb.solid.wac.query.core;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.jena.query.Dataset;
@@ -35,7 +37,7 @@ import edu.kit.aifb.solid.wac.Namespaces;
  * }
  * </pre>
  */
-class QueryForAgentGroup extends WacQuery {
+class QueryForAgentGroup extends AgentQuery {
 
     private String forAgentWebId;
     private Map<String, Dataset> agentGroupsMap;
@@ -96,25 +98,29 @@ class QueryForAgentGroup extends WacQuery {
      * {@code null} if no rule was found
      */
     @Override
-    public String exec() {
+    public List<String> exec() {
         if (this.forAgentWebId == null) {
             throw new IllegalArgumentException("Cannot execute agent query for webid `null`");
         }
         String queryForGroupString = this.getQueryWithCurrentBGPs();
         QueryExecution qexec = QueryExecutionFactory.create(queryForGroupString, this.authoritativeACL);
-        ResultSet results = qexec.execSelect();
-        while (results.hasNext()) {
-            QuerySolution soln = results.next();
+        ResultSet bindings = qexec.execSelect(); // bindings
+        ArrayList<String> result = new ArrayList<>(); // matching ACL URIs
+        while (bindings.hasNext()) {
+            QuerySolution soln = bindings.next();
             String groupName = soln.getResource(this.VARIABLE_FOR_GROUP).getURI();
+            if (!this.agentGroupsMap.containsKey(groupName.split("#")[0])) {
+                continue;
+            }
             Dataset datasetGroup = this.agentGroupsMap.get(groupName.split("#")[0]);
             String queryStringForAgent = generateAgentQueryString(groupName);
             QueryExecution qexecAgent = QueryExecutionFactory.create(queryStringForAgent, datasetGroup);
-            boolean resultAgent = qexecAgent.execAsk();
-            if (resultAgent) {
-                return soln.getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI();
+            boolean isMember = qexecAgent.execAsk();
+            if (isMember) {
+                result.add(soln.getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI());
             }
         }
-        return null;
+        return result;
     }
 
 }

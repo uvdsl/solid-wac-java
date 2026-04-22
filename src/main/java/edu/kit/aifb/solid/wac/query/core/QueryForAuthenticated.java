@@ -1,4 +1,7 @@
-package edu.kit.aifb.solid.wac.query;
+package edu.kit.aifb.solid.wac.query.core;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.jena.query.Dataset;
 import org.apache.jena.query.QueryExecution;
@@ -24,7 +27,7 @@ import org.apache.jena.query.ResultSet;
  * }
  * </pre>
  */
-class QueryForAuthenticated extends WacQuery {
+class QueryForAuthenticated extends AgentQuery {
 
     /**
      *
@@ -40,14 +43,15 @@ class QueryForAuthenticated extends WacQuery {
     }
 
     @Override
-    public String exec() {
+    public List<String> exec() {
         String queryString = this.getQueryWithCurrentBGPs();
         QueryExecution qexec = QueryExecutionFactory.create(queryString, this.authoritativeACL);
-        ResultSet results = qexec.execSelect();
-        if (results.hasNext()) {
-            return results.next().getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI();
+        ResultSet bindings = qexec.execSelect();
+        ArrayList<String> result = new ArrayList<>(); // matching ACL URIs
+        while (bindings.hasNext()) {
+            result.add(bindings.next().getResource(this.VARIABLE_FOR_AUTHORIZATION).getURI());
         }
-        return null;
+        return result;
     }
 
 }

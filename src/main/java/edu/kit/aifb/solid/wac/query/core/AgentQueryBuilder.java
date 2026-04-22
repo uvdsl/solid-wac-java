@@ -1,4 +1,4 @@
-package edu.kit.aifb.solid.wac.query;
+package edu.kit.aifb.solid.wac.query.core;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -22,7 +22,7 @@ import edu.kit.aifb.solid.wac.WacMapping;
 /**
  * A builder-pattern for ACL Queries ({@link WacQueryType}).
  */
-public class WacQueryBuilder {
+public class AgentQueryBuilder {
 
     /**
      *
@@ -34,11 +34,11 @@ public class WacQueryBuilder {
      * corresponding .acl
      * @return a new builder (for the provided environment)
      */
-    public static WacQueryBuilder newBuilder(Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap) {
-        return new WacQueryBuilder(envResourceMap, envResourceAclMap);
+    public static AgentQueryBuilder newBuilder(Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap) {
+        return new AgentQueryBuilder(envResourceMap, envResourceAclMap);
     }
 
-    private WacQueryBuilder(Map<String, Dataset> resourceMap, WacMapping resourceAclMap) {
+    private AgentQueryBuilder(Map<String, Dataset> resourceMap, WacMapping resourceAclMap) {
         this.resourceMap = resourceMap;
         this.resourceAclMap = resourceAclMap;
     }
@@ -73,7 +73,7 @@ public class WacQueryBuilder {
      * @param body
      * @return the builder
      */
-    public WacQueryBuilder forRequest(String resource, String method, String body) {
+    public AgentQueryBuilder forRequest(String resource, String method, String body) {
         this.resource = resource;
         this.method = method;
         this.body = body;
@@ -89,7 +89,7 @@ public class WacQueryBuilder {
      * @param webid
      * @return the builder
      */
-    public WacQueryBuilder byAgent(String webid) {
+    public AgentQueryBuilder byAgent(String webid) {
         this.webid = webid;
         return this;
     }
@@ -218,23 +218,23 @@ public class WacQueryBuilder {
     }
 
     /**
-     * Build all {@link WacQuery} from the information currently in the builder.
+     * Build all {@link AgentQuery} from the information currently in the builder.
      *
-     * @return the {@link WacQuery} array of length 1 (if webid is {@code null},
+     * @return the {@link AgentQuery} array of length 1 (if webid is {@code null},
      * no valid authentication assumed) or length 4 (if webid provided, valid
      * authentication assumed)
      */
-    public WacQuery[] build() {
+    public AgentQuery[] build() {
         this.findAuthoritativeACL(this.resource); // set authoritativeACL, onResource, and hasInheritedRule
-        WacQuery pub = new QueryForPublic(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode);
+        AgentQuery pub = new QueryForPublic(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode);
         if (this.webid == null) {
-            WacQuery[] result = {pub};
+            AgentQuery[] result = {pub};
             return result;
         }
-        WacQuery authn = new QueryForAuthenticated(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode);
-        WacQuery agent = new QueryForAgent(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode, this.webid);
-        WacQuery group = new QueryForAgentGroup(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode, this.webid, this.resourceMap);
-        WacQuery[] result = {pub, authn, agent, group};
+        AgentQuery authn = new QueryForAuthenticated(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode);
+        AgentQuery agent = new QueryForAgent(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode, this.webid);
+        AgentQuery group = new QueryForAgentGroup(this.authoritativeACL, this.onResource, this.hasInheritedRule, this.accessMode, this.webid, this.resourceMap);
+        AgentQuery[] result = {pub, authn, agent, group};
         return result;
     }
 

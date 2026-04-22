@@ -1,4 +1,6 @@
-package edu.kit.aifb.solid.wac.query;
+package edu.kit.aifb.solid.wac.query.core;
+
+import java.util.List;
 
 import org.apache.jena.query.Dataset;
 
@@ -13,7 +15,7 @@ import edu.kit.aifb.solid.wac.Namespaces;
  * See also {@link WacQueryType}
  *
  */
-public abstract class WacQuery {
+public abstract class AgentQuery {
 
     protected final String VARIABLE_FOR_AUTHORIZATION = "?authz";
     protected final Dataset authoritativeACL;
@@ -26,7 +28,7 @@ public abstract class WacQuery {
      * @param isLookingForInheritedRule
      * @param forMode
      */
-    public WacQuery(Dataset inAuthoritativeACL, String onResource, boolean isLookingForInheritedRule, String forMode) {
+    public AgentQuery(Dataset inAuthoritativeACL, String onResource, boolean isLookingForInheritedRule, String forMode) {
         this.authoritativeACL = inAuthoritativeACL;
 
         StringBuilder queryBGPsb = new StringBuilder();
@@ -85,8 +87,7 @@ public abstract class WacQuery {
     /**
      * execute the query
      *
-     * @return the {@code String} of the retrieved access control rule URI or
-     * {@code null} if no rule was found
+     * @return the {@code List<String>} of the matching access control rule URIs 
      */
-    public abstract String exec();
+    public abstract List<String> exec();
 }

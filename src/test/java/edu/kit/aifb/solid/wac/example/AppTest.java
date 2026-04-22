@@ -89,7 +89,7 @@ public class AppTest {
         addAsNamedGraph(dataset, group, groupTTL);
         envResourceMap.put(group, dataset);
 
-        groupAppendAcl = address + "testAgentGroupAccessControl.acl";
+        groupAppendAcl = address + "testAgentGroupAccessAppend.acl";
         String groupAppendAclTTL = String.format(
                 """
                     @prefix acl: <http://www.w3.org/ns/auth/acl#> .
@@ -105,7 +105,7 @@ public class AppTest {
         addAsNamedGraph(dataset, groupAppendAcl, groupAppendAclTTL);
         envResourceMap.put(groupAppendAcl, dataset);
 
-        agentControlAcl = address + "testAgentAccessAppend.acl";
+        agentControlAcl = address + "testAgentAccessControl.acl";
         String agentControlAclTTL = String.format(
                 """
                     @prefix acl: <http://www.w3.org/ns/auth/acl#> .
@@ -183,7 +183,7 @@ public class AppTest {
         String resource = publicReadAcl.split(".acl")[0];
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(publicReadAcl + "#auth");
         assertTrue("Expected: rule=<" + publicReadAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -193,7 +193,7 @@ public class AppTest {
         String resource = publicReadAcl.split(".acl")[0];
         String method = PATCH;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -203,7 +203,7 @@ public class AppTest {
         String resource = publicReadAcl.split(".acl")[0];
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -213,7 +213,7 @@ public class AppTest {
         String resource = publicReadAcl.split(".acl")[0];
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -223,7 +223,7 @@ public class AppTest {
         String resource = publicReadAcl.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -236,7 +236,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = DELETE; // random choice
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -246,7 +246,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -256,7 +256,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsertDelete;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(authenticatedWriteAcl + "#auth");
         assertTrue("Expected: rule=<" + authenticatedWriteAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -266,7 +266,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsert;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(authenticatedWriteAcl + "#auth");
         assertTrue("Expected: rule=<" + authenticatedWriteAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -276,7 +276,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(authenticatedWriteAcl + "#auth");
         assertTrue("Expected: rule=<" + authenticatedWriteAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -286,7 +286,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(authenticatedWriteAcl + "#auth");
         assertTrue("Expected: rule=<" + authenticatedWriteAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -296,7 +296,7 @@ public class AppTest {
         String resource = authenticatedWriteAcl.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(authenticatedWriteAcl + "#auth");
         assertTrue("Expected: rule=<" + authenticatedWriteAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -309,7 +309,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = PATCH; // random choice
         String body = patchInsertDelete;
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -319,7 +319,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -329,7 +329,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsertDelete;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -339,7 +339,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsert;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(groupAppendAcl + "#auth");
         assertTrue("Expected: rule=<" + groupAppendAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -349,7 +349,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(groupAppendAcl + "#auth");
         assertTrue("Expected: rule=<" + groupAppendAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -359,7 +359,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -369,7 +369,7 @@ public class AppTest {
         String resource = groupAppendAcl.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -382,7 +382,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = PUT; // random choice
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -392,7 +392,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -402,7 +402,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = PATCH;
         String body = patchInsertDelete;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -412,7 +412,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = PATCH;
         String body = patchInsert;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -422,7 +422,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -432,7 +432,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -442,7 +442,7 @@ public class AppTest {
         String resource = agentControlAcl;
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(agentControlAcl + "#auth");
         assertTrue("Expected: rule=<" + agentControlAcl + "#auth>; Result: rule=" + rule, ok);
     }
@@ -453,7 +453,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = GET; // random choice
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -463,7 +463,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -473,7 +473,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsertDelete;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -483,7 +483,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = PATCH;
         String body = patchInsert;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -493,7 +493,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -503,7 +503,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -513,7 +513,7 @@ public class AppTest {
         String resource = agentControlAcl.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -526,7 +526,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = PUT; // random choice
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -536,7 +536,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -546,7 +546,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -556,7 +556,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = PATCH;
         String body = patchInsert;
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -566,7 +566,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = POST;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -576,7 +576,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = PUT;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -586,7 +586,7 @@ public class AppTest {
         String resource = noAclFound.split(".acl")[0];
         String method = DELETE;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule == null);
         assertTrue("Expected: rule=null; Result: rule=" + rule, ok);
     }
@@ -599,7 +599,7 @@ public class AppTest {
         String resource = containerWithAcl.split(".acl")[0] + "someContainer/someFile";
         String method = GET;
         String body = "";
-        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap);
+        String rule = App.checkAccessControl(resource, method, body, null, envResourceMap, envResourceAclMap, null);
         boolean ok = (rule != null) && rule.equals(containerWithAcl + "#auth");
         assertTrue("Expected: rule=<" + containerWithAcl + "#auth>; Result: rule=" + rule, ok);
     }

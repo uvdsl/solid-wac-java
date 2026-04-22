@@ -13,8 +13,7 @@ import org.apache.jena.riot.Lang;
 import org.apache.jena.riot.RDFDataMgr;
 
 import edu.kit.aifb.solid.wac.WacMapping;
-import edu.kit.aifb.solid.wac.query.WacQuery;
-import edu.kit.aifb.solid.wac.query.WacQueryBuilder;
+import edu.kit.aifb.solid.wac.query.WacEngine;
 
 /**
  * Example usage
@@ -39,21 +38,13 @@ public class App {
      * {@code null} if none matches
      *
      */
-    public static String checkAccessControl(String resource, String method, String body, String webid, Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap) {
-        // get the query builder for the resource (may look for inherited rules)
-        WacQueryBuilder queryBuilder = WacQueryBuilder
-                .newBuilder(envResourceMap, envResourceAclMap)
-                .forRequest(resource, method, body)
-                .byAgent(webid);
-        WacQuery[] queries = queryBuilder.build();
-        for (WacQuery query : queries) {
-            String ruleMatch = query.exec();
-            if (ruleMatch == null) {
-                continue;
-            }
-            return ruleMatch;
-        }
-        return null;
+    public static String checkAccessControl(String resource, String method, String body, String webid, Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap, String clientid) {
+        WacEngine engine = WacEngine
+          .newEngine(envResourceMap, envResourceAclMap)
+          .forRequest(resource, method, body)
+          .byAgent(webid)
+          .withClient(clientid);
+        return engine.check();
     }
 
     /**
@@ -64,16 +55,17 @@ public class App {
     public static void main(String[] args) {
         // mock application environment
         WacMapping envResourceAclMap = new ResourceAclMap(); // ! IMPLEMENTATION DEPENDENT 
-        Map<String, Dataset> envResourceMap = new HashMap<>(); // ! IMPLEMENTATION DEPENDENT 
+        Map<String, Dataset> envResourceDatasetMap = new HashMap<>(); // ! IMPLEMENTATION DEPENDENT 
         String resource = "http://localhost:8080/marmotta/ldp/test";
         String acl = envResourceAclMap.getAcl(resource);
         System.out.println("ACL: " + acl);
         String someAcl = """
-                            @prefix acl: <http://www.w3.org/ns/auth/acl#> 
-                            <#testAgentGroupAccess> a acl:Authorization;
+                            @prefix acl: <http://www.w3.org/ns/auth/acl#> .
+                            <#testAuthz> a acl:Authorization;
                                 acl:agent <http://example.org/webid>;
                                 acl:accessTo <test>;
-                                acl:mode acl:Write.
+                                acl:mode acl:Write;
+                                acl:condition [ a acl:ClientCondition; acl:client <http://example.org/clientid> ].
         """;
         // Create an RDF dataset by parsing the Turtle data
         Dataset dataset = DatasetFactory.create();
@@ -81,11 +73,12 @@ public class App {
         InputStream stream = new ByteArrayInputStream(someAcl.getBytes(StandardCharsets.UTF_8));
         RDFDataMgr.read(aclRDF, stream, acl, Lang.TTL);
         // Access the dataset
-        System.out.println("RDF Dataset:");
+        System.out.println("ACL of the Dataset:");
         dataset.getDefaultModel().write(System.out, "TTL");  // Example: Turtle format
-        envResourceMap.put(acl, dataset);
+        envResourceDatasetMap.put(acl, dataset);
         // mock a HTTP request
         String webid = "http://example.org/webid";
+        String clientid = "http://example.org/clientid";
         String method = "PATCH";
         String body = """
                                 @prefix solid: <http://www.w3.org/ns/solid/terms#>.
@@ -97,7 +90,7 @@ public class App {
                                   solid:deletes { ?person ex:givenName \"Claudia\". }.
                                 """;
         // check WAC rules
-        String ruleGrantingAccess = checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String ruleGrantingAccess = checkAccessControl(resource, method, body, webid, envResourceDatasetMap, envResourceAclMap, clientid);
         // result
         System.out.println("\nAccess granted? " + ((ruleGrantingAccess == null) ? "No." : "Yes: " + ruleGrantingAccess));
         // happy hacking

@@ -31,26 +31,19 @@ We then assume that the triples describing access control rules are placed in th
      * @param webid if != null, it is assumed to be authenticated
      * @param envResourceMap appplication environment resource map
      * @param envResourceAclMap application environement resource to
+     * @param clientid the client id of th client/app the agent uses (might be null)
      * corresponding aclRDF map
      * @return the URI String of the matching access control rule or
      * {@code null} if none matches
      *
      */
-    public static String checkAccessControl(String resource, String method, String body, String webid, Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap) {
-        // get the query builder for the resource (may look for inherited rules)
-        WacQueryBuilder queryBuilder = WacQueryBuilder
-                .newBuilder(envResourceMap, envResourceAclMap)
-                .forRequest(resource, method, body)
-                .byAgent(webid);
-        WacQuery[] queries = queryBuilder.build();
-        for (WacQuery query : queries) {
-            String ruleMatch = query.exec();
-            if (ruleMatch == null) {
-                continue;
-            }
-            return ruleMatch;
-        }
-        return null;
+    public static String checkAccessControl(String resource, String method, String body, String webid, Map<String, Dataset> envResourceMap, WacMapping envResourceAclMap, String clientid) {
+        WacEngine engine = WacEngine
+          .newEngine(envResourceMap, envResourceAclMap)
+          .forRequest(resource, method, body)
+          .byAgent(webid)
+          .withClient(clientid);
+        return engine.check();
     }
 ```
 By the way, WAC does not really define behaviour for the HTTP method OPTIONS. 
@@ -58,7 +51,7 @@ OPTIONS is common for CORS pre-flight requests.
 Be sure to hanlde OPTIONS manually. 
 Otherwise you may keep wondering why your code does not work.
 
-Want to run an example directly? Naybe something like:
+Want to run an example directly? Maybe something like:
 ```java
     /**
      * example usage
@@ -73,11 +66,12 @@ Want to run an example directly? Naybe something like:
         String acl = envResourceAclMap.getAcl(resource);
         System.out.println("ACL: " + acl);
         String someAcl = """
-                            @prefix acl: <http://www.w3.org/ns/auth/acl#>
+                            @prefix acl: <http://www.w3.org/ns/auth/acl#> .
                             <#testAgentGroupAccess> a acl:Authorization;
                                 acl:agent <http://example.org/webid>;
                                 acl:accessTo <test>;
-                                acl:mode acl:Write.
+                                acl:mode acl:Write;
+                                acl:condition [ a acl:ClientCondition; acl:client <http://example.org/clientid> ].
         """;
         // Create an RDF dataset by parsing the Turtle data
         Dataset dataset = DatasetFactory.create();
@@ -90,6 +84,7 @@ Want to run an example directly? Naybe something like:
         envResourceMap.put(acl, dataset);
         // mock a HTTP request
         String webid = "http://example.org/webid";
+        String clientid = "http://example.org/clientid";
         String method = "PATCH";
         String body = """
                                 @prefix solid: <http://www.w3.org/ns/solid/terms#>.
@@ -101,7 +96,7 @@ Want to run an example directly? Naybe something like:
                                   solid:deletes { ?person ex:givenName \"Claudia\". }.
                                 """;
         // check WAC rules
-        String ruleGrantingAccess = checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap);
+        String ruleGrantingAccess = checkAccessControl(resource, method, body, webid, envResourceMap, envResourceAclMap, clientid);
         // result
         System.out.println("\nAccess granted? " + ((ruleGrantingAccess == null) ? "No." : "Yes: " + ruleGrantingAccess));
         // happy hacking
